@@ -54,6 +54,15 @@ dependencies {
     debugImplementation(libs.androidx.compose.ui.tooling)
 
 
+    // Modules
+    implementation(project(":core:model"))
+    implementation(project(":core:domain"))
+    implementation(project(":core:network"))
+    implementation(project(":core:data"))
+    implementation(project(":core:ui"))
+    implementation(project(":feature:movie-list"))
+    implementation(project(":feature:movie-detail"))
+
     // Dagger 2 (чистый)
     implementation(libs.dagger)
     ksp(libs.dagger.compiler)
