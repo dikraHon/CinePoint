@@ -1,8 +1,5 @@
 package com.app.cinepoint.core.model
 
-import kotlinx.serialization.Serializable
-
-@Serializable
 data class Movie(
     val id: Long,
     val name: String = "",
@@ -18,57 +15,34 @@ data class Movie(
     val backdropUrl: String = "",
     val genres: List<Genre> = emptyList(),
     val countries: List<Country> = emptyList(),
-    val type: String = ""
-)
+    val type: String = "",
+) {
+    val displayName: String
+        get() = name.ifBlank { alternativeName.ifBlank { enName } }
 
-@Serializable
+    val displayPosterUrl: String
+        get() = posterPreviewUrl.ifBlank { posterUrl }
+
+    val displayDetailImageUrl: String
+        get() = backdropUrl.ifBlank { posterUrl.ifBlank { posterPreviewUrl } }
+
+    val displayDescription: String
+        get() = description.ifBlank { shortDescription }
+}
+
 data class Rating(
     val kp: Double = 0.0,
     val imdb: Double = 0.0,
     val tmdb: Double = 0.0,
     val filmCritics: Double = 0.0,
     val russianFilmCritics: Double = 0.0,
-    val await: Double = 0.0
+    val await: Double = 0.0,
 )
 
-@Serializable
 data class Genre(
-    val name: String = ""
+    val name: String,
 )
 
-@Serializable
 data class Country(
-    val name: String = ""
-)
-
-@Serializable
-data class TokenInfo(
-    val requestsLimit: Int = 0,
-    val requestsUsed: Int = 0,
-    val requestsRemaining: Int = 0,
-    val ttl: Int = 0,
-    val resetAt: String = ""
-)
-
-@Serializable
-data class MovieCollection(
-    val category: String = "",
-    val slug: String = "",
-    val moviesCount: Int = 0,
-    val coverUrl: String = "",
-    val coverPreviewUrl: String = "",
-    val name: String = "",
-    val updatedAt: String = "",
-    val createdAt: String = ""
-)
-
-@Serializable
-data class MovieCollectionPage(
-    val collections: List<MovieCollection> = emptyList(),
-    val limit: Int = 0,
-    val next: String? = null,
-    val prev: String? = null,
-    val hasNext: Boolean = false,
-    val hasPrev: Boolean = false,
-    val total: Int = 0
+    val name: String,
 )

@@ -1,19 +1,35 @@
 package com.app.cinepoint.core.domain.repository
 
 import com.app.cinepoint.core.model.Movie
-import com.app.cinepoint.core.model.MovieCollectionPage
-import com.app.cinepoint.core.model.TokenInfo
+import com.app.cinepoint.core.model.MoviePage
 
 interface MovieRepository {
-    suspend fun getMovies(page: Int = 1): Result<List<Movie>>
-    suspend fun getMovieById(id: Long): Result<Movie>
-    suspend fun searchMovies(query: String, page: Int = 1): Result<List<Movie>>
-    suspend fun getRandomMovie(): Result<Movie>
-    suspend fun getTokenInfo(): Result<TokenInfo>
-    suspend fun getMovieCollections(
-        category: String? = null,
+    suspend fun getMovies(
+        limit: Int = DEFAULT_PAGE_LIMIT,
         nextCursor: String? = null,
-        limit: Int = 10
-    ): Result<MovieCollectionPage>
-    suspend fun getSimilarMovies(movieId: Long): Result<List<Movie>>
+        forceRefresh: Boolean = false,
+    ): Result<MoviePage>
+
+    suspend fun getMovieById(
+        id: Long,
+        forceRefresh: Boolean = false,
+    ): Result<Movie>
+
+    suspend fun searchMovies(
+        query: String,
+        page: Int = 1,
+        limit: Int = DEFAULT_PAGE_LIMIT,
+    ): Result<List<Movie>>
+
+    suspend fun getRandomMovie(): Result<Movie>
+
+    suspend fun getSimilarMovies(
+        movieId: Long,
+        limit: Int = DEFAULT_SIMILAR_LIMIT,
+    ): Result<List<Movie>>
+
+    companion object {
+        const val DEFAULT_PAGE_LIMIT = 10
+        const val DEFAULT_SIMILAR_LIMIT = 5
+    }
 }

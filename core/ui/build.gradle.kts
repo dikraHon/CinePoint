@@ -32,6 +32,10 @@ dependencies {
     implementation(libs.androidx.compose.ui.tooling.preview)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.coil.compose)
+    api(libs.haze.core)
+    api(libs.haze.blur)
+    api(libs.haze.blur.materials)
+    debugImplementation(libs.androidx.compose.ui.tooling)
 
     implementation(libs.dagger)
     ksp(libs.dagger.compiler)

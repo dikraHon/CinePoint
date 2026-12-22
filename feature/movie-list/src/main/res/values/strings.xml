@@ -1,0 +1,5 @@
+<resources>
+    <string name="movie_list_title">CinePoint</string>
+    <string name="retry">Retry</string>
+    <string name="unknown_error">Unknown error</string>
+</resources>

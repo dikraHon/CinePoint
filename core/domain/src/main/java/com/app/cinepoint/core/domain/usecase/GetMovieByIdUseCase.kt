@@ -5,9 +5,15 @@ import com.app.cinepoint.core.model.Movie
 import javax.inject.Inject
 
 class GetMovieByIdUseCase @Inject constructor(
-    private val repository: MovieRepository
+    private val repository: MovieRepository,
 ) {
-    suspend operator fun invoke(id: Long): Result<Movie> {
-        return repository.getMovieById(id)
+    suspend operator fun invoke(
+        id: Long,
+        forceRefresh: Boolean = false,
+    ): Result<Movie> {
+        return repository.getMovieById(
+            id = id,
+            forceRefresh = forceRefresh,
+        )
     }
 }

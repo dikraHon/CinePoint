@@ -1,8 +1,22 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.library)
     alias(libs.plugins.ksp)
-    alias(libs.plugins.kotlin.serialization)
 }
+
+val localProperties = Properties().apply {
+    val file = rootProject.file("local.properties")
+    if (file.exists()) {
+        file.inputStream().use(::load)
+    }
+}
+
+val poiskkinoApiKey: String = localProperties.getProperty("POISKKINO_API_KEY")
+    ?: System.getenv("POISKKINO_API_KEY")
+    ?: ""
+
+val escapedApiKey = poiskkinoApiKey.replace("\\", "\\\\").replace("\"", "\\\"")
 
 android {
     namespace = "com.app.cinepoint.core.network"
@@ -11,26 +25,27 @@ android {
 
     defaultConfig {
         minSdk = 28
+        buildConfigField("String", "POISKKINO_API_KEY", "\"$escapedApiKey\"")
+        buildConfigField("String", "POISKKINO_BASE_URL", "\"https://api.poiskkino.dev/\"")
     }
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
     }
+
+    buildFeatures {
+        buildConfig = true
+    }
 }
 
 dependencies {
-    implementation(project(":core:model"))
-
-    implementation(libs.okhttp)
+    api(libs.okhttp)
     implementation(libs.okhttp.logging.interceptor)
-    implementation(libs.retrofit)
+    api(libs.retrofit)
     implementation(libs.retrofit.converter.moshi)
-    implementation(libs.retrofit.converter.kotlinx.serialization)
-    implementation(libs.moshi)
-    implementation(libs.moshi.kotlin)
+    api(libs.moshi)
     ksp(libs.moshi.kotlin.codegen)
-    implementation(libs.kotlinx.serialization.json)
 
     implementation(libs.dagger)
     ksp(libs.dagger.compiler)

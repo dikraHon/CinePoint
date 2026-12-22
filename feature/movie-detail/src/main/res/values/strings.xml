@@ -1,0 +1,11 @@
+<resources>
+    <string name="movie_detail_title">Movie Details</string>
+    <string name="navigate_back">Back</string>
+    <string name="year_label">Year: %1$d</string>
+    <string name="length_format">%1$d min</string>
+    <string name="rating_kp_format">Kinopoisk: %1$s ★</string>
+    <string name="rating_imdb_format">IMDB: %1$s ★</string>
+    <string name="genres_format">Genres: %1$s</string>
+    <string name="description_title">Description</string>
+    <string name="unknown_error">Unknown error</string>
+</resources>

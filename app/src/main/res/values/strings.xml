@@ -1,3 +1,8 @@
 <resources>
     <string name="app_name">CinePoint</string>
+    <string name="tab_movies">Movies</string>
+    <string name="tab_collections">Collections</string>
+    <string name="tab_favorites">Favorites</string>
+    <string name="collections_empty_message">Collections will appear here soon.</string>
+    <string name="favorites_empty_message">Your saved movies will appear here.</string>
 </resources>
