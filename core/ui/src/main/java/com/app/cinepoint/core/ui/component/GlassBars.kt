@@ -1,11 +1,13 @@
 package com.app.cinepoint.core.ui.component
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.calculateEndPadding
@@ -13,11 +15,11 @@ import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.union
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.TopAppBar
@@ -37,10 +39,10 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import com.app.cinepoint.core.ui.R
-import dev.chrisbanes.haze.HazeInput
+import com.app.cinepoint.core.ui.theme.CinePointGlass
+import com.app.cinepoint.core.ui.theme.LocalHazeState
+import com.app.cinepoint.core.ui.theme.glassBarStyle
 import dev.chrisbanes.haze.HazeState
-import dev.chrisbanes.haze.blur.hazeBlur
-import dev.chrisbanes.haze.blur.materials.HazeMaterials
 
 @Composable
 fun AppBackground(modifier: Modifier = Modifier) {
@@ -123,65 +125,75 @@ fun GlassScreenBox(
 @Composable
 fun GlassTopBar(
     title: @Composable () -> Unit,
-    hazeState: HazeState,
     modifier: Modifier = Modifier,
+    hazeState: HazeState? = LocalHazeState.current,
     navigationIcon: @Composable () -> Unit = {},
     actions: @Composable RowScope.() -> Unit = {},
 ) {
-    Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .hazeBlur(
-                input = HazeInput.Sources(hazeState),
-                style = HazeMaterials.ultraThin(
-                    containerColor = MaterialTheme.colorScheme.surface,
+    Column(modifier = modifier.fillMaxWidth()) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .glassBarStyle(hazeState = hazeState),
+        ) {
+            TopAppBar(
+                title = title,
+                navigationIcon = navigationIcon,
+                actions = actions,
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = Color.Transparent,
+                    scrolledContainerColor = Color.Transparent,
+                    titleContentColor = MaterialTheme.colorScheme.onSurface,
+                    navigationIconContentColor = MaterialTheme.colorScheme.onSurface,
+                    actionIconContentColor = MaterialTheme.colorScheme.onSurface,
                 ),
-            ),
-    ) {
-        TopAppBar(
-            title = title,
-            navigationIcon = navigationIcon,
-            actions = actions,
-            colors = TopAppBarDefaults.topAppBarColors(
-                containerColor = Color.Transparent,
-                scrolledContainerColor = Color.Transparent,
-                titleContentColor = MaterialTheme.colorScheme.onSurface,
-                navigationIconContentColor = MaterialTheme.colorScheme.onSurface,
-                actionIconContentColor = MaterialTheme.colorScheme.onSurface,
-            ),
-        )
-        HorizontalDivider(
-            thickness = 0.5.dp,
-            color = Color.White.copy(alpha = 0.12f),
+            )
+            Spacer(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(1.dp)
+                    .background(brush = CinePointGlass.barHighlightLine),
+            )
+        }
+        Spacer(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(10.dp)
+                .background(brush = CinePointGlass.topBarShadowScrim),
         )
     }
 }
 
 @Composable
 fun GlassBottomBar(
-    hazeState: HazeState,
     modifier: Modifier = Modifier,
+    hazeState: HazeState? = LocalHazeState.current,
     content: @Composable RowScope.() -> Unit,
 ) {
-    Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .hazeBlur(
-                input = HazeInput.Sources(hazeState),
-                style = HazeMaterials.ultraThin(
-                    containerColor = MaterialTheme.colorScheme.surface,
-                ),
-            ),
-    ) {
-        HorizontalDivider(
-            thickness = 0.5.dp,
-            color = Color.White.copy(alpha = 0.12f),
+    Column(modifier = modifier.fillMaxWidth()) {
+        Spacer(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(12.dp)
+                .background(brush = CinePointGlass.bottomBarShadowScrim),
         )
-        NavigationBar(
-            containerColor = Color.Transparent,
-            contentColor = MaterialTheme.colorScheme.onSurface,
-            tonalElevation = 0.dp,
-            content = content,
-        )
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .glassBarStyle(hazeState = hazeState),
+        ) {
+            Spacer(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(1.dp)
+                    .background(brush = CinePointGlass.barHighlightLine),
+            )
+            NavigationBar(
+                containerColor = Color.Transparent,
+                contentColor = MaterialTheme.colorScheme.onSurface,
+                tonalElevation = 0.dp,
+                content = content,
+            )
+        }
     }
 }

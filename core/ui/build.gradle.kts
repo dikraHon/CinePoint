@@ -33,8 +33,7 @@ dependencies {
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.coil.compose)
     api(libs.haze.core)
-    api(libs.haze.blur)
-    api(libs.haze.blur.materials)
+    api(libs.haze.glass)
     debugImplementation(libs.androidx.compose.ui.tooling)
 
     implementation(libs.dagger)

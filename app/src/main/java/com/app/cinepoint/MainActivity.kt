@@ -24,6 +24,7 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -50,6 +51,8 @@ import com.app.cinepoint.core.ui.component.GlassBottomBar
 import com.app.cinepoint.core.ui.component.GlassScreenBox
 import com.app.cinepoint.core.ui.component.GlassTopBar
 import com.app.cinepoint.core.ui.theme.CinePointTheme
+import com.app.cinepoint.core.ui.theme.LocalHazeState
+import com.app.cinepoint.core.ui.theme.safeHazeSource
 import com.app.cinepoint.feature.moviedetail.MovieDetailRoute
 import com.app.cinepoint.feature.moviedetail.MovieDetailViewModel
 import com.app.cinepoint.feature.moviedetail.navigation.MovieDetailNavKey
@@ -57,7 +60,6 @@ import com.app.cinepoint.feature.movielist.MovieListRoute
 import com.app.cinepoint.feature.movielist.MovieListViewModel
 import com.app.cinepoint.feature.movielist.navigation.MovieListNavKey
 import dev.chrisbanes.haze.HazeState
-import dev.chrisbanes.haze.hazeSource
 import dev.chrisbanes.haze.rememberHazeState
 
 private enum class AppTab(
@@ -120,41 +122,43 @@ class MainActivity : ComponentActivity() {
                                     )
                                 }
 
-                                Box(modifier = Modifier.fillMaxSize()) {
-                                    AppBackground(
-                                        modifier = Modifier.hazeSource(state = hazeState, zIndex = 0f),
-                                    )
-                                    when (selectedTab) {
-                                        AppTab.MOVIES -> {
-                                            val viewModel: MovieListViewModel = viewModel(factory = viewModelFactory)
-                                            MovieListRoute(
-                                                viewModel = viewModel,
-                                                onMovieClick = { movieId ->
-                                                    backStack.add(MovieDetailNavKey(movieId))
-                                                },
-                                                hazeState = hazeState,
-                                                bottomBar = bottomBar,
-                                            )
-                                        }
+                                CompositionLocalProvider(LocalHazeState provides hazeState) {
+                                    Box(modifier = Modifier.fillMaxSize()) {
+                                        AppBackground(
+                                            modifier = Modifier.safeHazeSource(state = hazeState, zIndex = 0f),
+                                        )
+                                        when (selectedTab) {
+                                            AppTab.MOVIES -> {
+                                                val viewModel: MovieListViewModel = viewModel(factory = viewModelFactory)
+                                                MovieListRoute(
+                                                    viewModel = viewModel,
+                                                    onMovieClick = { movieId ->
+                                                        backStack.add(MovieDetailNavKey(movieId))
+                                                    },
+                                                    hazeState = hazeState,
+                                                    bottomBar = bottomBar,
+                                                )
+                                            }
 
-                                        AppTab.COLLECTIONS -> {
-                                            EmptyTabScreen(
-                                                titleRes = R.string.tab_collections,
-                                                illustrationRes = CoreUiR.drawable.img_empty_collections,
-                                                messageRes = R.string.collections_empty_message,
-                                                hazeState = hazeState,
-                                                bottomBar = bottomBar,
-                                            )
-                                        }
+                                            AppTab.COLLECTIONS -> {
+                                                EmptyTabScreen(
+                                                    titleRes = R.string.tab_collections,
+                                                    illustrationRes = CoreUiR.drawable.img_empty_collections,
+                                                    messageRes = R.string.collections_empty_message,
+                                                    hazeState = hazeState,
+                                                    bottomBar = bottomBar,
+                                                )
+                                            }
 
-                                        AppTab.FAVORITES -> {
-                                            EmptyTabScreen(
-                                                titleRes = R.string.tab_favorites,
-                                                illustrationRes = CoreUiR.drawable.img_empty_favorites,
-                                                messageRes = R.string.favorites_empty_message,
-                                                hazeState = hazeState,
-                                                bottomBar = bottomBar,
-                                            )
+                                            AppTab.FAVORITES -> {
+                                                EmptyTabScreen(
+                                                    titleRes = R.string.tab_favorites,
+                                                    illustrationRes = CoreUiR.drawable.img_empty_favorites,
+                                                    messageRes = R.string.favorites_empty_message,
+                                                    hazeState = hazeState,
+                                                    bottomBar = bottomBar,
+                                                )
+                                            }
                                         }
                                     }
                                 }
@@ -162,16 +166,18 @@ class MainActivity : ComponentActivity() {
                             entry<MovieDetailNavKey> { key ->
                                 val hazeState = rememberHazeState()
                                 val viewModel: MovieDetailViewModel = viewModel(factory = viewModelFactory)
-                                Box(modifier = Modifier.fillMaxSize()) {
-                                    AppBackground(
-                                        modifier = Modifier.hazeSource(state = hazeState, zIndex = 0f),
-                                    )
-                                    MovieDetailRoute(
-                                        movieId = key.movieId,
-                                        viewModel = viewModel,
-                                        onBackClick = { backStack.popSafely() },
-                                        hazeState = hazeState,
-                                    )
+                                CompositionLocalProvider(LocalHazeState provides hazeState) {
+                                    Box(modifier = Modifier.fillMaxSize()) {
+                                        AppBackground(
+                                            modifier = Modifier.safeHazeSource(state = hazeState, zIndex = 0f),
+                                        )
+                                        MovieDetailRoute(
+                                            movieId = key.movieId,
+                                            viewModel = viewModel,
+                                            onBackClick = { backStack.popSafely() },
+                                            hazeState = hazeState,
+                                        )
+                                    }
                                 }
                             }
                         },
@@ -240,7 +246,7 @@ private fun EmptyTabScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .hazeSource(state = hazeState, zIndex = 1f)
+                .safeHazeSource(state = hazeState, zIndex = 1f)
                 .padding(innerPadding)
                 .padding(24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,

@@ -21,6 +21,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -46,9 +47,10 @@ import com.app.cinepoint.core.ui.component.GlassScreenBox
 import com.app.cinepoint.core.ui.component.GlassTopBar
 import com.app.cinepoint.core.ui.component.LoadingView
 import com.app.cinepoint.core.ui.theme.CinePointTheme
+import com.app.cinepoint.core.ui.theme.LocalHazeState
+import com.app.cinepoint.core.ui.theme.safeHazeSource
 import com.app.cinepoint.core.ui.util.formatRating
 import dev.chrisbanes.haze.HazeState
-import dev.chrisbanes.haze.hazeSource
 import dev.chrisbanes.haze.rememberHazeState
 
 @Composable
@@ -82,46 +84,48 @@ fun MovieDetailScreen(
     modifier: Modifier = Modifier,
     hazeState: HazeState = rememberHazeState(),
 ) {
-    GlassScreenBox(
-        modifier = modifier,
-        topBar = {
-            GlassTopBar(
-                title = { Text(stringResource(R.string.movie_detail_title)) },
-                hazeState = hazeState,
-                navigationIcon = {
-                    IconButton(onClick = onBackClick) {
-                        Icon(
-                            painter = painterResource(R.drawable.ic_arrow_back),
-                            contentDescription = stringResource(R.string.navigate_back),
-                        )
-                    }
-                },
-            )
-        },
-    ) { innerPadding ->
-        when (uiState) {
-            is MovieDetailUiState.Loading -> LoadingView(
-                modifier = Modifier
-                    .hazeSource(state = hazeState, zIndex = 1f)
-                    .padding(innerPadding),
-            )
-
-            is MovieDetailUiState.Error -> ErrorView(
-                message = uiState.message ?: stringResource(R.string.unknown_error),
-                onRetry = onRetry,
-                modifier = Modifier
-                    .hazeSource(state = hazeState, zIndex = 1f)
-                    .padding(innerPadding),
-            )
-
-            is MovieDetailUiState.Success -> {
-                MovieDetailContent(
-                    movie = uiState.movie,
-                    contentPadding = innerPadding,
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .hazeSource(state = hazeState, zIndex = 1f),
+    CompositionLocalProvider(LocalHazeState provides hazeState) {
+        GlassScreenBox(
+            modifier = modifier,
+            topBar = {
+                GlassTopBar(
+                    title = { Text(stringResource(R.string.movie_detail_title)) },
+                    hazeState = hazeState,
+                    navigationIcon = {
+                        IconButton(onClick = onBackClick) {
+                            Icon(
+                                painter = painterResource(R.drawable.ic_arrow_back),
+                                contentDescription = stringResource(R.string.navigate_back),
+                            )
+                        }
+                    },
                 )
+            },
+        ) { innerPadding ->
+            when (uiState) {
+                is MovieDetailUiState.Loading -> LoadingView(
+                    modifier = Modifier
+                        .safeHazeSource(state = hazeState, zIndex = 1f)
+                        .padding(innerPadding),
+                )
+
+                is MovieDetailUiState.Error -> ErrorView(
+                    message = uiState.message ?: stringResource(R.string.unknown_error),
+                    onRetry = onRetry,
+                    modifier = Modifier
+                        .safeHazeSource(state = hazeState, zIndex = 1f)
+                        .padding(innerPadding),
+                )
+
+                is MovieDetailUiState.Success -> {
+                    MovieDetailContent(
+                        movie = uiState.movie,
+                        contentPadding = innerPadding,
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .safeHazeSource(state = hazeState, zIndex = 1f),
+                    )
+                }
             }
         }
     }
@@ -279,7 +283,7 @@ private fun MovieDetailScreenPreview() {
     CinePointTheme {
         val hazeState = rememberHazeState()
         Box(modifier = Modifier.fillMaxSize()) {
-            AppBackground(modifier = Modifier.hazeSource(state = hazeState, zIndex = 0f))
+            AppBackground(modifier = Modifier.safeHazeSource(state = hazeState, zIndex = 0f))
             MovieDetailScreen(
                 uiState = MovieDetailUiState.Success(
                     movie = Movie(

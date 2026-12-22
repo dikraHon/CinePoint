@@ -19,6 +19,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -41,8 +42,9 @@ import com.app.cinepoint.core.ui.component.GlassTopBar
 import com.app.cinepoint.core.ui.component.LoadingView
 import com.app.cinepoint.core.ui.component.MovieCard
 import com.app.cinepoint.core.ui.theme.CinePointTheme
+import com.app.cinepoint.core.ui.theme.LocalHazeState
+import com.app.cinepoint.core.ui.theme.safeHazeSource
 import dev.chrisbanes.haze.HazeState
-import dev.chrisbanes.haze.hazeSource
 import dev.chrisbanes.haze.rememberHazeState
 
 private const val LOAD_MORE_THRESHOLD = 3
@@ -80,103 +82,105 @@ fun MovieListScreen(
 ) {
     val layoutDirection = LocalLayoutDirection.current
 
-    GlassScreenBox(
-        modifier = modifier,
-        topBar = {
-            GlassTopBar(
-                title = {
-                    Text(
-                        text = stringResource(R.string.movie_list_title),
-                        fontWeight = FontWeight.Bold,
-                    )
-                },
-                hazeState = hazeState,
-            )
-        },
-        bottomBar = bottomBar,
-    ) { innerPadding ->
-        when (uiState) {
-            is MovieListUiState.Loading -> LoadingView(
-                modifier = Modifier
-                    .hazeSource(state = hazeState, zIndex = 1f)
-                    .padding(innerPadding),
-            )
-
-            is MovieListUiState.Error -> ErrorView(
-                message = uiState.message ?: stringResource(R.string.unknown_error),
-                onRetry = onRetry,
-                modifier = Modifier
-                    .hazeSource(state = hazeState, zIndex = 1f)
-                    .padding(innerPadding),
-            )
-
-            is MovieListUiState.Success -> {
-                val listState = rememberLazyListState()
-                val shouldLoadMore by remember {
-                    derivedStateOf {
-                        val lastVisibleIndex = listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0
-                        val totalItems = listState.layoutInfo.totalItemsCount
-                        totalItems > 0 && lastVisibleIndex >= totalItems - LOAD_MORE_THRESHOLD
-                    }
-                }
-
-                LaunchedEffect(
-                    shouldLoadMore,
-                    uiState.hasNext,
-                    uiState.isLoadingMore,
-                    uiState.hasLoadMoreError,
-                ) {
-                    if (
-                        shouldLoadMore &&
-                        uiState.hasNext &&
-                        !uiState.isLoadingMore &&
-                        !uiState.hasLoadMoreError
-                    ) {
-                        onLoadMore()
-                    }
-                }
-
-                val listPadding = PaddingValues(
-                    start = innerPadding.calculateStartPadding(layoutDirection) + 16.dp,
-                    top = innerPadding.calculateTopPadding() + 16.dp,
-                    end = innerPadding.calculateEndPadding(layoutDirection) + 16.dp,
-                    bottom = innerPadding.calculateBottomPadding() + 16.dp,
-                )
-                LazyColumn(
-                    state = listState,
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .hazeSource(state = hazeState, zIndex = 1f),
-                    contentPadding = listPadding,
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    items(uiState.movies, key = { it.id }) { movie ->
-                        MovieCard(
-                            movie = movie,
-                            onClick = { onMovieClick(movie.id) },
+    CompositionLocalProvider(LocalHazeState provides hazeState) {
+        GlassScreenBox(
+            modifier = modifier,
+            topBar = {
+                GlassTopBar(
+                    title = {
+                        Text(
+                            text = stringResource(R.string.movie_list_title),
+                            fontWeight = FontWeight.Bold,
                         )
+                    },
+                    hazeState = hazeState,
+                )
+            },
+            bottomBar = bottomBar,
+        ) { innerPadding ->
+            when (uiState) {
+                is MovieListUiState.Loading -> LoadingView(
+                    modifier = Modifier
+                        .safeHazeSource(state = hazeState, zIndex = 1f)
+                        .padding(innerPadding),
+                )
+
+                is MovieListUiState.Error -> ErrorView(
+                    message = uiState.message ?: stringResource(R.string.unknown_error),
+                    onRetry = onRetry,
+                    modifier = Modifier
+                        .safeHazeSource(state = hazeState, zIndex = 1f)
+                        .padding(innerPadding),
+                )
+
+                is MovieListUiState.Success -> {
+                    val listState = rememberLazyListState()
+                    val shouldLoadMore by remember {
+                        derivedStateOf {
+                            val lastVisibleIndex = listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0
+                            val totalItems = listState.layoutInfo.totalItemsCount
+                            totalItems > 0 && lastVisibleIndex >= totalItems - LOAD_MORE_THRESHOLD
+                        }
                     }
-                    if (uiState.isLoadingMore || uiState.hasLoadMoreError) {
-                        item(key = "pagination_footer") {
-                            Column(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(vertical = 8.dp),
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                            ) {
-                                if (uiState.isLoadingMore) {
-                                    CircularProgressIndicator()
-                                } else {
-                                    Text(
-                                        text = uiState.loadMoreErrorMessage
-                                            ?: stringResource(R.string.unknown_error),
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.error,
-                                        textAlign = TextAlign.Center,
-                                    )
-                                    Spacer(modifier = Modifier.height(8.dp))
-                                    Button(onClick = onLoadMore) {
-                                        Text(stringResource(R.string.retry))
+
+                    LaunchedEffect(
+                        shouldLoadMore,
+                        uiState.hasNext,
+                        uiState.isLoadingMore,
+                        uiState.hasLoadMoreError,
+                    ) {
+                        if (
+                            shouldLoadMore &&
+                            uiState.hasNext &&
+                            !uiState.isLoadingMore &&
+                            !uiState.hasLoadMoreError
+                        ) {
+                            onLoadMore()
+                        }
+                    }
+
+                    val listPadding = PaddingValues(
+                        start = innerPadding.calculateStartPadding(layoutDirection) + 16.dp,
+                        top = innerPadding.calculateTopPadding() + 16.dp,
+                        end = innerPadding.calculateEndPadding(layoutDirection) + 16.dp,
+                        bottom = innerPadding.calculateBottomPadding() + 16.dp,
+                    )
+                    LazyColumn(
+                        state = listState,
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .safeHazeSource(state = hazeState, zIndex = 1f),
+                        contentPadding = listPadding,
+                        verticalArrangement = Arrangement.spacedBy(14.dp),
+                    ) {
+                        items(uiState.movies, key = { it.id }) { movie ->
+                            MovieCard(
+                                movie = movie,
+                                onClick = { onMovieClick(movie.id) },
+                            )
+                        }
+                        if (uiState.isLoadingMore || uiState.hasLoadMoreError) {
+                            item(key = "pagination_footer") {
+                                Column(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(vertical = 8.dp),
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                ) {
+                                    if (uiState.isLoadingMore) {
+                                        CircularProgressIndicator()
+                                    } else {
+                                        Text(
+                                            text = uiState.loadMoreErrorMessage
+                                                ?: stringResource(R.string.unknown_error),
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.error,
+                                            textAlign = TextAlign.Center,
+                                        )
+                                        Spacer(modifier = Modifier.height(8.dp))
+                                        Button(onClick = onLoadMore) {
+                                            Text(stringResource(R.string.retry))
+                                        }
                                     }
                                 }
                             }
@@ -194,7 +198,7 @@ private fun MovieListScreenPreview() {
     CinePointTheme {
         val hazeState = rememberHazeState()
         Box(modifier = Modifier.fillMaxSize()) {
-            AppBackground(modifier = Modifier.hazeSource(state = hazeState, zIndex = 0f))
+            AppBackground(modifier = Modifier.safeHazeSource(state = hazeState, zIndex = 0f))
             MovieListScreen(
                 uiState = MovieListUiState.Success(
                     movies = listOf(
